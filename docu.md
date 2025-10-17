@@ -264,6 +264,93 @@ http://<adresse_ip_du_serveur>
 Souhaite-tu que je t’ajoute aussi une section *"Étape E — Activer HTTPS avec Let’s Encrypt"* à la suite (pour un site public) ?
 
 
+# Installation complète d’Uptime Kuma sur Debian avec Docker Compose
+
+Mettre à jour le système :
+```bash
+sudo apt update && sudo apt upgrade -y
+```
+
+Installer les dépendances nécessaires :
+```bash
+sudo apt install -y ca-certificates curl gnupg lsb-release
+```
+
+Ajouter le dépôt officiel Docker :
+```bash
+sudo mkdir -p /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+```
+
+Ajouter le dépôt dans les sources APT :
+```bash
+echo   "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg]   https://download.docker.com/linux/debian   $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+```
+
+Installer Docker Engine et Docker Compose :
+```bash
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+Vérifier l’installation :
+```bash
+sudo docker run hello-world
+```
+
+(Optionnel) Autoriser l’exécution de Docker sans sudo :
+```bash
+sudo usermod -aG docker $USER
+newgrp docker
+```
+
+Vérifier la version de Docker Compose :
+```bash
+docker compose version
+```
+
+Créer le répertoire de déploiement :
+```bash
+mkdir -p /opt/docker-compose/uptimekuma
+cd /opt/docker-compose/uptimekuma
+```
+
+Créer le fichier docker-compose.yml :
+```yaml
+version: '3.8'
+
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    volumes:
+      - data:/app/data
+    ports:
+      - "3001:3001"
+    restart: always
+
+volumes:
+  data:
+```
+
+Lancer le conteneur :
+```bash
+docker compose up -d
+```
+
+Vérifier qu’il fonctionne :
+```bash
+docker ps
+```
+
+Accéder à l’interface web :
+```
+http://<adresse_de_votre_serveur>:3001
+```
+
+Créer un compte administrateur, activer éventuellement la double authentification, ajouter une sonde (HTTP, HTTPS, TCP, etc.), définir le nom, l’URL, l’intervalle et les notifications (e-mail, Telegram, Slack, etc.).  
+Créer éventuellement une page de statut publique dans “Pages de statut”.  
+Uptime Kuma est maintenant installé et accessible via le port 3001.
 
 
 
